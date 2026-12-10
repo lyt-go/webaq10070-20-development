@@ -67,11 +67,16 @@ export function runAction(key: string, id: number, action: string): ActionResult
     }
   }
   const lastStatus = meta.statuses[meta.statuses.length - 1]
+  const nowIso = new Date().toISOString()
   const updated: EntryRow = {
     ...rows[index],
     status: target,
     pending: target !== lastStatus && target !== '已确认',
     abnormal: NEGATIVE_ACTIONS.some((verb) => action.startsWith(verb)),
+    // 记录最近一次状态流转时刻，供标签冲突复核「原记录何时撤回」
+    lastAction: action,
+    lastActionAt: nowIso,
+    ...(action.includes('撤回') ? { withdrawnAt: nowIso } : {}),
   }
   const next = [...rows]
   next[index] = updated

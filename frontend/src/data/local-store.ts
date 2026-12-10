@@ -36,6 +36,14 @@ export function allRows(): Record<string, EntryRow[]> {
   return cache
 }
 
+// 重新从 localStorage 读取并替换内存缓存。
+// 登记冲突核对需要看到「另一个人」刚写入的撤回 / 重新登记结果，
+// 不能只依赖本页面首次加载时的内存缓存。
+export function refreshStorage(): Record<string, EntryRow[]> {
+  cache = readStorage()
+  return cache
+}
+
 export function listRows(key: string): EntryRow[] {
   return allRows()[key] ?? []
 }
